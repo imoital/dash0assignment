@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useLogsRepository } from "@/app/logs-repository-context";
+import { useLogsRepository } from "@/providers/logs-repository-provider";
 import type { LogEntry } from "@/domain/logs/types";
 
 export const LOGS_QUERY_KEY = ["logs"] as const;

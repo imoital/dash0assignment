@@ -3,9 +3,9 @@
 import { ChevronRight } from "lucide-react";
 import type { LogEntry } from "@/domain/logs/types";
 import { cn } from "@/lib/cn";
+import { SeverityBadge } from "../atoms/severity-badge";
+import { TimeCell } from "../atoms/time-cell";
 import { LogDetails } from "./log-details";
-import { SeverityBadge } from "./severity-badge";
-import { TimeCell } from "./time-cell";
 
 interface LogRowProps {
   entry: LogEntry;

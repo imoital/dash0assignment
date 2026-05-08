@@ -1,5 +1,5 @@
-import { LogsView } from "@/components/logs/logs-view";
-import { Providers } from "./providers";
+import { LogsView } from "@/components/logs/templates/logs-view";
+import { Providers } from "@/providers/app-providers";
 
 export default function HomePage() {
   return (

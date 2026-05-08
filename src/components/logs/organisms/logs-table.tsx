@@ -1,7 +1,7 @@
 "use client";
 
 import type { LogEntry } from "@/domain/logs/types";
-import { LogRow } from "./log-row";
+import { LogRow } from "../molecules/log-row";
 
 interface LogsTableProps {
   entries: readonly LogEntry[];
