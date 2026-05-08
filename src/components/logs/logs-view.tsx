@@ -5,8 +5,11 @@ import { AlertTriangle, Inbox, RefreshCw, Wifi } from "lucide-react";
 import { useFlatLogs } from "@/hooks/use-flat-logs";
 import { useGroupedLogs } from "@/hooks/use-grouped-logs";
 import { useHistogramBuckets } from "@/hooks/use-histogram-buckets";
+import {
+  toLogsErrorViewModel,
+  type LogsErrorViewModel,
+} from "@/hooks/use-logs-error";
 import { useRefreshLogs } from "@/hooks/use-refresh-logs";
-import { HttpError, NetworkError } from "@/data/logs/errors";
 import { LogsHeader, type ViewMode } from "./logs-header";
 import { LogsHistogram } from "./logs-histogram";
 import { LogsTable } from "./logs-table";
@@ -35,8 +38,13 @@ export function LogsView() {
   const lastUpdatedAt = flat.dataUpdatedAt ? new Date(flat.dataUpdatedAt) : null;
   const totalCount = flat.data.length;
   const isInitialLoading = flat.isLoading;
-  const error = flat.error;
+  const error = toLogsErrorViewModel(flat.error);
   const isEmpty = !isInitialLoading && !error && totalCount === 0;
+
+  const refreshLogs = () => {
+    setExpandedIds(new Set());
+    return refresh();
+  };
 
   return (
     <div className="mx-auto flex max-w-[1300px] flex-col gap-4 px-5 py-5">
@@ -45,16 +53,16 @@ export function LogsView() {
         onViewModeChange={setViewMode}
         isFetching={flat.isFetching}
         lastUpdatedAt={lastUpdatedAt}
-        onRefresh={() => refresh()}
+        onRefresh={refreshLogs}
         totalCount={isInitialLoading || error ? undefined : totalCount}
       />
 
       {error ? (
-        <ErrorCard error={error} onRetry={() => refresh()} />
+        <ErrorCard error={error} onRetry={refreshLogs} />
       ) : isInitialLoading ? (
         <LoadingState />
       ) : isEmpty ? (
-        <EmptyState onRetry={() => refresh()} />
+        <EmptyState onRetry={refreshLogs} />
       ) : (
         <>
           <LogsHistogram
@@ -69,6 +77,7 @@ export function LogsView() {
             />
           ) : (
             <LogsGroupedView
+              key={flat.dataUpdatedAt}
               groups={grouped.data}
               expandedIds={expandedIds}
               onToggle={handleToggleEntry}
@@ -121,23 +130,14 @@ function EmptyState({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-function ErrorCard({ error, onRetry }: { error: unknown; onRetry: () => void }) {
-  const isHttp = error instanceof HttpError;
-  const isNetwork = error instanceof NetworkError;
-  const Icon = isNetwork ? Wifi : AlertTriangle;
-  const title = isHttp
-    ? `API responded with ${error.status}`
-    : isNetwork
-      ? "Could not reach the logs API"
-      : "Something went wrong loading logs";
-  const message = isHttp
-    ? error.statusText || "The server returned an error response."
-    : isNetwork
-      ? error.message
-      : error instanceof Error
-        ? error.message
-        : "Unknown error";
-
+function ErrorCard({
+  error,
+  onRetry,
+}: {
+  error: LogsErrorViewModel;
+  onRetry: () => void;
+}) {
+  const Icon = error.kind === "network" ? Wifi : AlertTriangle;
   return (
     <div
       role="alert"
@@ -145,8 +145,8 @@ function ErrorCard({ error, onRetry }: { error: unknown; onRetry: () => void }) 
     >
       <Icon aria-hidden className="mt-0.5 h-4 w-4 text-red-300" />
       <div className="flex-1">
-        <h2 className="text-sm font-semibold text-red-200">{title}</h2>
-        <p className="mt-1 text-red-200/80">{message}</p>
+        <h2 className="text-sm font-semibold text-red-200">{error.title}</h2>
+        <p className="mt-1 text-red-200/80">{error.message}</p>
       </div>
       <button
         type="button"
