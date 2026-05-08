@@ -5,7 +5,17 @@ A small Next.js 15 + TypeScript app that consumes the
 and renders the records as a histogram, an expandable log list, and a
 grouped-by-service view.
 
+**Live (Vercel):** [https://dash0assignment.vercel.app/](https://dash0assignment.vercel.app/)
+
 ## Running locally
+
+Copy [`.env.example`](./.env.example) to `.env.local` and set
+`NEXT_PUBLIC_LOGS_API_URL` (not committed). For the public Dash0 mock, use
+`https://take-home-assignment-otlp-logs-api.vercel.app/api/logs`. On
+[Vercel](https://vercel.com), add the same variable under **Project →
+Settings → Environment Variables** for Production (and Preview if you
+like). `NEXT_PUBLIC_*` is inlined at build time; treat the value like
+config, not a private server secret.
 
 ```bash
 npm install
@@ -16,15 +26,13 @@ npm run test:watch   # vitest watch
 npm run lint         # ESLint
 ```
 
-By default the app talks to the deployed mock at
-`https://take-home-assignment-otlp-logs-api.vercel.app/api/logs`.
-To point at a different endpoint (e.g. a local copy of the mock):
+To point at a different endpoint for a single run:
 
 ```bash
 NEXT_PUBLIC_LOGS_API_URL=http://localhost:3001/api/logs npm run dev
 ```
 
-The endpoint default lives in `src/config/env.ts`.
+The variable is read in `src/config/env.ts`.
 
 ## Architecture (layered, dependencies point inward)
 
