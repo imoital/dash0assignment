@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+/** Increments a counter on a fixed interval so components can re-render live-updating values. */
 export function useTick(intervalMs: number): number {
   const [tick, setTick] = useState(0);
   useEffect(() => {

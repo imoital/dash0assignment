@@ -10,6 +10,7 @@ export interface LogsErrorViewModel {
   readonly message: string;
 }
 
+/** Turns fetch/repository errors into titles and messages for the UI. */
 export function toLogsErrorViewModel(
   error: unknown,
 ): LogsErrorViewModel | null {

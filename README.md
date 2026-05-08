@@ -173,10 +173,10 @@ still legible. The palette uses both color and a one-letter prefix
 see [`SEVERITY_TOKENS`](./src/domain/logs/severity.ts).
 
 **Time formatting** is absolute UTC with milliseconds
-(`yyyy-MM-dd HH:mm:ss.sss`) for unambiguous incident-triage display, with
-relative ("8 months ago") on hover via the `TimeCell` component. Time
-strings tick every 30 seconds via a shared `useTick` hook, deriving the
-relative string at render time rather than mirroring it in state.
+(`yyyy-MM-dd HH:mm:ss.sss`) for unambiguous incident-triage display. The
+`TimeCell` `title` also includes a relative phrase ("8 months ago") when
+native tooltips are available. The logs header uses `useTick` so its live
+"updated … ago" label keeps updating without storing derived time in state.
 
 **Errors are typed.**
 [`src/data/logs/errors.ts`](./src/data/logs/errors.ts) exports

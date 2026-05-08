@@ -1,14 +1,12 @@
 "use client";
 
 import { formatDistanceToNowStrict } from "date-fns";
-import { useTick } from "@/hooks/use-tick";
 
 interface TimeCellProps {
   timestamp: Date;
 }
 
 export function TimeCell({ timestamp }: TimeCellProps) {
-  useTick(30_000);
   const absolute = formatAbsoluteUtc(timestamp);
   const relative = relativeOf(timestamp);
   return (

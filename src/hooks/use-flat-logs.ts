@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import type { LogEntry } from "@/domain/logs/types";
 import { useLogsQuery } from "./use-logs-query";
 
+/** Log query with entries sorted newest-first for a flat table. */
 export function useFlatLogs() {
   const query = useLogsQuery();
   const data: readonly LogEntry[] = useMemo(() => {

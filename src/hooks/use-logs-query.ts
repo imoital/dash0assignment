@@ -6,6 +6,7 @@ import type { LogEntry } from "@/domain/logs/types";
 
 export const LOGS_QUERY_KEY = ["logs"] as const;
 
+/** Server state for OTLP logs via TanStack Query and the injected repository. */
 export function useLogsQuery() {
   const repository = useLogsRepository();
   return useQuery<readonly LogEntry[]>({
