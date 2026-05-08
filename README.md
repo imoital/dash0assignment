@@ -236,6 +236,10 @@ showing the bucket window and per-severity counts. The chart dims
 - **Histogram brush selection cross-filtering the table.** Direct
   precursor to Part 2 ("filter logs"). Recharts `<Brush>` + a lifted
   `[start, end]` state in `LogsView`.
+- **Histogram bar click highlights the logs in that bucket.** Recharts
+  `onClick` on the stack (or per-series) to select a time window, then
+  scroll to / visually emphasize matching rows in the table (natural
+  pairing with brush range state above).
 - **URL-as-state for `viewMode` and the future selected range.** Uses
   `useSearchParams` / `router.replace`; makes views shareable, which
   is exactly Part 2's "share findings" hint.
