@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-sev-unspecified: var(--sev-unspecified);
+  --color-sev-trace: var(--sev-trace);
+  --color-sev-debug: var(--sev-debug);
+  --color-sev-info: var(--sev-info);
+  --color-sev-warn: var(--sev-warn);
+  --color-sev-error: var(--sev-error);
+  --color-sev-fatal: var(--sev-fatal);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  --background: #0b0d10;
+  --foreground: #e7eaee;
+  --surface: #11151a;
+  --surface-elevated: #161b22;
+  --border: #232a33;
+  --muted: #1a1f26;
+  --muted-foreground: #9aa4b2;
+  --accent: #3b82f6;
+  --accent-foreground: #ffffff;
+
+  --sev-unspecified: #6b7280;
+  --sev-trace: #94a3b8;
+  --sev-debug: #38bdf8;
+  --sev-info: #3b82f6;
+  --sev-warn: #f59e0b;
+  --sev-error: #ef4444;
+  --sev-fatal: #d946ef;
+}
+
+html,
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+body {
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 35%, transparent);
+}
