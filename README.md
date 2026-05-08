@@ -1,6 +1,6 @@
 # OTLP Log Viewer
 
-A small Next.js 15 + TypeScript app that consumes the
+A small Next.js 16 + TypeScript app that consumes the
 [Dash0 OTLP mock API](https://take-home-assignment-otlp-logs-api.vercel.app/api/logs)
 and renders the records as a histogram, an expandable log list, and a
 grouped-by-service view.
@@ -42,10 +42,14 @@ the data layer; everything above only sees `LogEntry[]`.
 
 ```
 +--------------------------------------------------+
-| Presentation: src/components, src/app            |
-|   logs-view, logs-header, logs-table,            |
-|   logs-grouped-view, logs-histogram,             |
-|   severity-badge, log-details, time-cell         |
+| Presentation: src/components/logs, src/app       |
+|   Atomic: atoms/, molecules/, organisms/,         |
+|   templates/logs-view.tsx                        |
+|   Key pieces: severity-badge, time-cell (atoms);  |
+|   log-row, log-details, states, histogram        |
+|   tooltip/legend (molecules); logs-header,       |
+|   logs-table, logs-grouped-view, logs-histogram  |
+|   (organisms)                                    |
 +--------------------------------------------------+
                        |
                        v
@@ -53,8 +57,8 @@ the data layer; everything above only sees `LogEntry[]`.
 | Application: src/hooks                           |
 |   use-logs-query, use-flat-logs,                 |
 |   use-grouped-logs, use-histogram-buckets,       |
-|   use-refresh-logs (only place TanStack Query    |
-|   is referenced)                                 |
+|   use-refresh-logs, toLogsErrorViewModel         |
+|   (TanStack Query only referenced here)          |
 +--------------------------------------------------+
                        |
                        v
@@ -84,10 +88,20 @@ the data layer; everything above only sees `LogEntry[]`.
 - `src/components/` MUST NOT import from `src/data/`. Components consume
   data through hooks.
 - `src/hooks/` is the only place TanStack Query is referenced.
-- The concrete `LogsRepository` is constructed exactly once, in
-  [`src/app/providers.tsx`](./src/app/providers.tsx), and injected via
-  React Context. Swapping the implementation (e.g. for tests / Storybook
-  / offline dev) is one line.
+- The concrete `LogsRepository` is constructed exactly once in
+  [`src/providers/app-providers.tsx`](./src/providers/app-providers.tsx)
+  (`createHttpLogsRepository(env.logsApiUrl)`) and injected via
+  [`LogsRepositoryProvider`](./src/providers/logs-repository-provider.tsx).
+  Swapping the implementation (e.g. for tests / Storybook / offline dev) is
+  one line.
+
+### UI structure (logs feature)
+
+Under [`src/components/logs/`](./src/components/logs/), the feature follows
+**atomic design**: **atoms** (single-purpose visuals), **molecules** (small
+compositions), **organisms** (section-level UI), **templates** (page-level
+orchestration — `logs-view.tsx`). Cross-cutting React providers live in
+[`src/providers/`](./src/providers/) (not under `app/`).
 
 ## The normalization layer (anti-corruption boundary)
 
@@ -161,8 +175,8 @@ tests, UI component tests, Recharts internals.
 ## Trade-offs and design notes
 
 **Server Components vs Client Components.** `app/page.tsx` is a thin
-RSC shell that mounts `<Providers>` (TanStack Query + repository
-context) + `<LogsView />`, both client. The mock regenerates random data
+RSC shell that mounts [`Providers`](./src/providers/app-providers.tsx)
+(TanStack Query + repository context) + [`<LogsView />`](./src/components/logs/templates/logs-view.tsx), The mock regenerates random data
 on every request, so neither SEO nor faster initial paint benefit from
 a server fetch, and the Refresh interaction dominates the UX. An RSC
 prefetch via `dehydrate` + `HydrationBoundary` is a possible upgrade
@@ -181,18 +195,18 @@ still legible. The palette uses both color and a one-letter prefix
 see [`SEVERITY_TOKENS`](./src/domain/logs/severity.ts).
 
 **Time formatting** is absolute UTC with milliseconds
-(`yyyy-MM-dd HH:mm:ss.sss`) for unambiguous incident-triage display. The
-`TimeCell` `title` also includes a relative phrase ("8 months ago") when
-native tooltips are available. The logs header uses `useTick` so its live
-"updated … ago" label keeps updating without storing derived time in state.
+(`yyyy-MM-dd HH:mm:ss.sss`) for unambiguous incident-triage display. The logs
+header uses `useTick` so its live "updated … ago" label keeps updating without
+storing derived time in state.
 
-**Errors are typed.**
-[`src/data/logs/errors.ts`](./src/data/logs/errors.ts) exports
-`RepositoryError` -> `NetworkError` / `HttpError(status, statusText)`.
-`LogsView` discriminates them in the error card: `HttpError` shows the
-status code, `NetworkError` says "Could not reach the logs API", and
-`AbortError` is silently re-thrown so unmount-during-fetch doesn't
-flash an error.
+**Errors are typed** in the data layer and mapped for the UI in the
+application layer. [`src/data/logs/errors.ts`](./src/data/logs/errors.ts)
+exports `RepositoryError` → `NetworkError` / `HttpError(status, statusText)`.
+[`toLogsErrorViewModel`](./src/hooks/use-logs-error.ts) turns those (and
+generic `Error`) into `{ kind, title, message }` for
+[`LogsErrorCard`](./src/components/logs/molecules/logs-error-card.tsx), so
+presentation never imports `src/data/`. `AbortError` is still re-thrown from
+the repository so unmount-during-fetch does not flash an error.
 
 **Histogram.** Time range `[min, max]` from all entries split into 30
 equal buckets (single-timestamp input collapses to one 1ms-wide
@@ -213,7 +227,7 @@ showing the bucket window and per-severity counts. The chart dims
   producers that emit `severityNumber` without `severityText`. ~7-line
   table-driven function pinned to the OTLP spec ranges
   (`0=UNSPECIFIED, 1-4=TRACE, 5-8=DEBUG, 9-12=INFO, 13-16=WARN,
-  17-20=ERROR, 21-24=FATAL`). Wired into the normalizer's `severityText`
+17-20=ERROR, 21-24=FATAL`). Wired into the normalizer's `severityText`
   chain after the wire field. The mock always sends `severityText`, so
   this never fires here, but it's the spec-correct behavior for real
   producers — see the [OTLP Logs Data Model](https://github.com/open-telemetry/opentelemetry-specification/blob/main/specification/logs/data-model.md#field-severitynumber).
@@ -237,7 +251,6 @@ showing the bucket window and per-severity counts. The chart dims
   larger volumes.
 - **Storybook** for `SeverityBadge`, `LogDetails`, `LogsHistogram` —
   useful at team scale.
-- **Deploy to Vercel** for a shareable preview URL.
 
 ## Explicitly NOT in scope
 
